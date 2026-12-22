@@ -1,0 +1,20 @@
+import argparse
+import math
+p=argparse.ArgumentParser()
+p.add_argument('--seq',type=int,default=2048)
+p.add_argument('--batch',type=int,default=1)
+p.add_argument('--heads',type=int,default=8)
+p.add_argument('--tile-m',type=int,default=128)
+p.add_argument('--threads',type=int,default=256)
+p.add_argument('--smem-kib',type=int,default=64)
+p.add_argument('--registers',type=int,default=None,help='Use observed register count from NCU')
+a=p.parse_args()
+grid=(math.ceil(a.seq/a.tile_m),a.batch,a.heads)
+limits={'threads':1024//a.threads,'shared':64//a.smem_kib,'blocks':16}
+if a.registers: limits['registers']=65536//(a.registers*a.threads)
+warps=math.ceil(a.threads/32)
+resident=min(limits.values())
+print('Grid:',grid,'blocks:',math.prod(grid),'warps/block:',warps)
+print('Simplified resource limits:',limits)
+print('Occupancy upper bound:',resident*warps/32*100,'%')
+print('Excludes allocation granularity and static shared memory; validate with NCU.')

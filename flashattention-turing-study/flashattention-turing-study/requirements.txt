@@ -1,0 +1,5 @@
+# Install the CUDA build of PyTorch separately (see README).
+setuptools
+wheel
+ninja
+packaging
